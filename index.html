@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DevVault OS 🗄️</title>
+    <style>
+        :root {
+            --bg: #010409;
+            --card: #161b22;
+            --text: #e6edf3;
+            --accent: #79c0ff;
+            --secondary: #8b949e;
+            --border: rgba(240, 246, 252, 0.1);
+            --glass: rgba(22, 27, 34, 0.8);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; transition: all 0.2s ease; }
+
+        body {
+            font-family: -apple-system, system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0 15px 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container { width: 100%; max-width: 500px; }
+
+        /* Modern Sticky Header */
+        .header-stack {
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            padding: 20px 0 10px;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 { font-size: 1.2rem; text-align: center; margin-bottom: 15px; letter-spacing: 1px; }
+
+        .search-wrapper { position: relative; }
+
+        #search {
+            width: 100%;
+            padding: 16px 16px 16px 45px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        #search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(121, 192, 255, 0.2); }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.5;
+        }
+
+        /* Category Pills */
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 10px 0;
+            scrollbar-width: none;
+        }
+        .filters::-webkit-scrollbar { display: none; }
+
+        .pill {
+            padding: 6px 16px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .pill.active { background: var(--accent); color: var(--bg); font-weight: bold; }
+
+        /* Grid Layout */
+        #content { margin-top: 20px; }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--accent);
+        }
+
+        .card-meta { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+
+        h2 { font-size: 0.95rem; margin: 0; color: white; }
+
+        .tag { font-size: 10px; color: var(--secondary); text-transform: uppercase; border: 1px solid var(--border); padding: 2px 6px; border-radius: 4px; }
+
+        code {
+            display: block;
+            background: #000;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            color: #adbac7;
+            overflow-x: auto;
+            margin-top: 10px;
+            border: 1px solid #222;
+        }
+
+        /* Interactive Copy Button */
+        .copy-trigger {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(121, 192, 255, 0.1);
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            background: var(--accent);
+            color: var(--bg);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            z-index: 9999;
+        }
+
+        #toast.show { transform: translateY(0); opacity: 1; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-stack">
+        <h1>DEVVAULT <span style="color:var(--accent)">OS</span></h1>
+        <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search" placeholder="Search logic or tags..." onkeyup="filter()">
+        </div>
+        <div class="filters">
+            <div class="pill active" onclick="filterCategory('all', this)">All</div>
+            <div class="pill" onclick="filterCategory('css', this)">CSS</div>
+            <div class="pill" onclick="filterCategory('js', this)">JavaScript</div>
+            <div class="pill" onclick="filterCategory('git', this)">Git</div>
+        </div>
+    </div>
+
+    <div id="content">
+        <div class="card" data-category="css" data-tags="flexbox center">
+            <div class="card-meta">
+                <h2>Centering Div</h2>
+                <span class="tag">CSS</span>
+            </div>
+            <button class="copy-trigger" onclick="copyCode(this)">📋</button>
+            <code>display: flex;
+justify-content: center;
+align-items: center;</code>
+        </div>
+
+        <div class="card" data-category="git" data-tags="reset undo">
+            <div class="card-meta">
+                <h2>Undo Last Commit</h2>
+                <span class="tag">Git</span>
+            </div>
+            <button class="copy-trigger" onclick="copyCode(this)">📋</button>
+            <code>git reset --soft HEAD~1</code>
+        </div>
+
+        <div class="card" data-category="js" data-tags="array filter remove">
+            <div class="card-meta">
+                <h2>Filter Array</h2>
+                <span class="tag">JS</span>
+            </div>
+            <button class="copy-trigger" onclick="copyCode(this)">📋</button>
+            <code>const result = arr.filter(i => i > 10);</code>
+        </div>
+    </div>
+</div>
+
+<div id="toast">Copied to Clipboard!</div>
+
+<script>
+    function filter() {
+        const query = document.getElementById('search').value.toLowerCase();
+        const cards = document.querySelectorAll('.card');
+        
+        cards.forEach(card => {
+            const text = card.innerText.toLowerCase();
+            const tags = card.getAttribute('data-tags').toLowerCase();
+            card.classList.toggle('hidden', !text.includes(query) && !tags.includes(query));
+        });
+    }
+
+    function filterCategory(cat, el) {
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        el.classList.add('active');
+        
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            if (cat === 'all') card.classList.remove('hidden');
+            else card.classList.toggle('hidden', card.getAttribute('data-category') !== cat);
+        });
+    }
+
+    async function copyCode(btn) {
+        const code = btn.parentElement.querySelector('code').innerText;
+        await navigator.clipboard.writeText(code);
+        
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        btn.innerText = "✅";
+        
+        setTimeout(() => {
+            toast.classList.remove('show');
+            btn.innerText = "📋";
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>
+          
